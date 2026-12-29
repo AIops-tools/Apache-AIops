@@ -1,5 +1,13 @@
 # Verification — Apache AIops
 
+## Response integrity — v0.2.4 (2026-12-29)
+
+Keep a positive HTTP response from masking missing version or module output and truncated command probes. Expand status, timeout, log and reload verification tests.
+
+Local regressions in `tests/test_response_integrity.py` exercise HTTPX response decoding and command fixtures. No new live deployment verification is claimed. These checks cover the tested paths and do not validate every upstream response schema.
+
+References include [Apache mod_status](https://httpd.apache.org/docs/2.4/mod/mod_status.html) and [apachectl](https://httpd.apache.org/docs/2.4/programs/apachectl.html). The decision to require data for a JSON read is a client contract.
+
 ## Source-backed operations
 
 Apache's [apachectl manual](https://httpd.apache.org/docs/2.4/en/programs/apachectl.html) documents `configtest` and `graceful`. The [virtual-host guide](https://httpd.apache.org/docs/2.4/vhosts/) recommends `apachectl -S`; the [httpd manual](https://httpd.apache.org/docs/2.4/en/programs/httpd.html) documents `-v`, `-V`, `-M`, `-l`, `-L` and runtime config dumping. Apache upstream [source](https://github.com/apache/httpd/blob/trunk/server/main.c) explicitly handles `DUMP_INCLUDES`; native 2.4.67 on this machine also produced the include tree. The [mod_status guide](https://httpd.apache.org/docs/2.4/mod/mod_status.html) documents `/server-status?auto`. The [Apache log guide](https://httpd.apache.org/docs/2.4/en/logs.html) defines common and combined access formats and notes that custom formats are possible; the new summary reports `unparsedLines` and sample parse completeness instead of treating unknown formats as zero. Sources checked 2026-11-04. Read commands use fixed argument lists; graceful is separate and preflighted.

@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## v0.2.4 — 2026-12-29
+
+- Keep a positive HTTP response from masking missing version or module output and truncated command probes. Expand status, timeout, log and reload verification tests.
 
 - Add layered PR/push CI, weekly full/compatibility runs, and full release checks with verified wheel artifacts.
 

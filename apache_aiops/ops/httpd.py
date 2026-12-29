@@ -69,17 +69,26 @@ def diagnose(conn: ApacheConnection) -> dict:
         checks.append(("http", lambda: probe(conn)))
     for name, call in checks:
         try:
-            probes[name] = {"data": call(), "error": None}
+            data = call()
+            error = None
+            if name == "http" and not isinstance(data.get("healthy"), bool):
+                error = "HTTP probe returned no health decision."
+            elif name in ("version", "modules") and not (data.get("output") or "").strip():
+                error = "Expected apachectl output was missing."
+            probes[name] = {"data": data, "error": error}
         except Exception as exc:
             probes[name] = {"data": None, "error": f"{type(exc).__name__}: {exc}"}
     failed = [name for name, result in probes.items() if result["error"] is not None]
+    truncated = [
+        name for name, result in probes.items() if (result["data"] or {}).get("truncated")
+    ]
     http_data = probes.get("http", {}).get("data")
     unhealthy = (
         ["http"] if isinstance(http_data, dict) and http_data.get("healthy") is False else []
     )
     if unhealthy:
         healthy = False
-    elif failed or not isinstance(http_data, dict):
+    elif failed or truncated or not isinstance(http_data, dict):
         healthy = None
     else:
         healthy = True if http_data.get("healthy") is True else None
@@ -87,7 +96,8 @@ def diagnose(conn: ApacheConnection) -> dict:
         "probes": probes,
         "failedProbes": failed,
         "unhealthyProbes": unhealthy,
-        "complete": not failed,
+        "truncatedProbes": truncated,
+        "complete": not failed and not truncated,
         "healthy": healthy,
         "httpProbeConfigured": bool(conn.target.probe_url),
     }
