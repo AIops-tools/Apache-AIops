@@ -213,3 +213,14 @@ def test_graceful_preview_and_failed_postcheck_through_governed_cli(monkeypatch,
         assert calls == [1]
     finally:
         reset_engine()
+
+
+def test_status_code_without_probe_verdict_is_incomplete(monkeypatch):
+    from apache_aiops.ops import httpd
+
+    conn = _connection()
+    monkeypatch.setattr(conn, "probe", lambda: {"statusCode": 200})
+    result = httpd.diagnose(conn)
+    assert result["failedProbes"] == ["http"]
+    assert not result["complete"] and result["healthy"] is None
+    assert result["probes"]["http"]["data"] == {"statusCode": 200}
